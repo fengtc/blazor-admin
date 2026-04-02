@@ -1,0 +1,123 @@
+@inherits LayoutComponentBase
+
+<MudThemeProvider @bind-IsDarkMode="@_isDarkMode" />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="1" Dense="true">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@ToggleDrawer" />
+        <MudText Typo="Typo.h6" Class="ml-3">Blazor Admin</MudText>
+        <MudSpacer />
+        
+        <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Filled.BrightnessHigh : Icons.Material.Filled.BrightnessLow)" 
+                       Color="Color.Inherit" 
+                       OnClick="@ToggleTheme" 
+                       Tooltip="@(_isDarkMode ? "切换到亮色主题" : "切换到暗色主题")" />
+        
+        @if (_currentUser != null)
+        {
+            <MudMenu Icon="@Icons.Material.Filled.Person" Color="Color.Inherit" AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                <ChildContent>
+                    <MudMenuItem>
+                        <MudText Typo="Typo.body2">@_currentUser.DisplayName</MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@_currentUser.Email</MudText>
+                    </MudMenuItem>
+                    <MudDivider />
+                    <MudMenuItem Icon="@Icons.Material.Filled.Settings" Href="/settings/profile">个人设置</MudMenuItem>
+                    <MudMenuItem Icon="@Icons.Material.Filled.Logout" OnClick="@Logout">退出登录</MudMenuItem>
+                </ChildContent>
+            </MudMenu>
+        }
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="@_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
+        <MudNavMenu>
+            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">仪表盘</MudNavLink>
+            <MudNavLink Href="/users" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.People">用户管理</MudNavLink>
+            <MudNavLink Href="/settings/profile" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Settings">系统设置</MudNavLink>
+        </MudNavMenu>
+    </MudDrawer>
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
+            @if (_isAuthenticated)
+            {
+                @Body
+            }
+            else
+            {
+                @Body
+            }
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    [Inject] private NavigationManager NavigationManager { get; set; } = null!;
+    [Inject] private IAuthService AuthService { get; set; } = null!;
+    [Inject] private ThemeService ThemeService { get; set; } = null!;
+
+    private bool _drawerOpen = true;
+    private bool _isDarkMode;
+    private bool _isAuthenticated;
+    private User? _currentUser;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ThemeService.OnChange += OnThemeChange;
+        _isDarkMode = ThemeService.IsDarkMode;
+        
+        await CheckAuthentication();
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        await CheckAuthentication();
+        StateHasChanged();
+    }
+
+    private async Task CheckAuthentication()
+    {
+        _isAuthenticated = await AuthService.IsAuthenticatedAsync();
+        if (_isAuthenticated)
+        {
+            _currentUser = await AuthService.GetCurrentUserAsync();
+        }
+        
+        // 未登录且不在登录页面，跳转到登录页
+        if (!_isAuthenticated && !NavigationManager.Uri.Contains("/login"))
+        {
+            NavigationManager.NavigateTo("/login");
+        }
+    }
+
+    private void OnThemeChange()
+    {
+        _isDarkMode = ThemeService.IsDarkMode;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void ToggleDrawer()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+
+    private void ToggleTheme()
+    {
+        ThemeService.ToggleTheme();
+    }
+
+    private async Task Logout()
+    {
+        await AuthService.LogoutAsync();
+        NavigationManager.NavigateTo("/login");
+    }
+
+    public void Dispose()
+    {
+        ThemeService.OnChange -= OnThemeChange;
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}

@@ -1,0 +1,114 @@
+@page "/login"
+@layout EmptyLayout
+
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
+
+<div class="login-container" style="min-height: 100vh; display: flex; align-items: center; justify-content: center;">
+    <MudCard Elevation="4" Style="width: 400px; max-width: 90vw;">
+        <MudCardHeader>
+            <CardHeaderContent>
+                <div class="text-center">
+                    <MudText Typo="Typo.h4" Align="Align.Center">Blazor Admin</MudText>
+                    <MudText Typo="Typo.subtitle1" Color="Color.Secondary" Align="Align.Center">管理后台登录</MudText>
+                </div>
+            </CardHeaderContent>
+        </MudCardHeader>
+        <MudCardContent>
+            <EditForm Model="@_loginRequest" OnValidSubmit="@HandleLogin">
+                <DataAnnotationsValidator />
+                
+                <MudTextField @bind-Value="_loginRequest.Username" 
+                              Label="用户名" 
+                              Variant="Variant.Outlined" 
+                              Margin="Margin.Dense"
+                              InputType="InputType.Text"
+                              Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Filled.Person"
+                              Class="mb-4"
+                              For="@(() => _loginRequest.Username)" />
+                
+                <MudTextField @bind-Value="_loginRequest.Password" 
+                              Label="密码" 
+                              Variant="Variant.Outlined" 
+                              Margin="Margin.Dense"
+                              InputType="@(_showPassword ? InputType.Text : InputType.Password)"
+                              Adornment="Adornment.End"
+                              AdornmentIcon="@(_showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                              OnAdornmentClick="@(() => _showPassword = !_showPassword)"
+                              Class="mb-4"
+                              For="@(() => _loginRequest.Password)" />
+                
+                <MudCheckBox @bind-Value="_loginRequest.RememberMe" Label="记住我" Class="mb-4" />
+                
+                @if (!string.IsNullOrEmpty(_errorMessage))
+                {
+                    <MudAlert Severity="Severity.Error" Class="mb-4">@_errorMessage</MudAlert>
+                }
+                
+                <MudButton Variant="Variant.Filled" 
+                           Color="Color.Primary" 
+                           FullWidth="true" 
+                           Size="Size.Large"
+                           OnClick="@HandleLogin"
+                           Disabled="@_isLoading">
+                    @if (_isLoading)
+                    {
+                        <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                    }
+                    登录
+                </MudButton>
+            </EditForm>
+        </MudCardContent>
+        <MudCardActions>
+            <MudDivider />
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Align="Align.Center" Class="w-100 mt-2">
+                提示：使用任意用户名密码登录（模拟认证）
+            </MudText>
+        </MudCardActions>
+    </MudCard>
+</div>
+
+@code {
+    private LoginRequest _loginRequest = new();
+    private bool _showPassword;
+    private bool _isLoading;
+    private string? _errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // 已登录则跳转到首页
+        if (await AuthService.IsAuthenticatedAsync())
+        {
+            NavigationManager.NavigateTo("/");
+        }
+    }
+
+    private async Task HandleLogin()
+    {
+        _isLoading = true;
+        _errorMessage = null;
+
+        try
+        {
+            var result = await AuthService.LoginAsync(_loginRequest);
+            
+            if (result.Success)
+            {
+                NavigationManager.NavigateTo("/");
+            }
+            else
+            {
+                _errorMessage = result.Message ?? "登录失败";
+            }
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"登录出错: {ex.Message}";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}

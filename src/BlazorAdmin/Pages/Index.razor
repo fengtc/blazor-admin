@@ -1,0 +1,78 @@
+@page "/"
+@layout MainLayout
+@attribute [StreamRendering]
+
+@inject IAuthService AuthService
+@inject IUserService UserService
+
+<PageHeader Title="仪表盘" Subtitle="欢迎回来" />
+
+<div class="d-flex flex-wrap">
+    <div class="flex-grow-1" style="min-width: 250px; max-width: 300px;">
+        <StatCard Title="用户总数" Value="1,234" Icon="@Icons.Material.Filled.People" Color="Color.Primary" />
+    </div>
+    <div class="flex-grow-1" style="min-width: 250px; max-width: 300px;">
+        <StatCard Title="订单数量" Value="5,678" Icon="@Icons.Material.Filled.ShoppingCart" Color="Color.Secondary" />
+    </div>
+    <div class="flex-grow-1" style="min-width: 250px; max-width: 300px;">
+        <StatCard Title="本月收入" Value="¥89,000" Icon="@Icons.Material.Filled.AttachMoney" Color="Color.Success" />
+    </div>
+    <div class="flex-grow-1" style="min-width: 250px; max-width: 300px;">
+        <StatCard Title="访问量" Value="12,345" Icon="@Icons.Material.Filled.Visibility" Color="Color.Warning" />
+    </div>
+</div>
+
+<MudGrid Class="mt-4">
+    <MudItem xs="12" md="8">
+        <MudCard Elevation="2">
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6">最近活动</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudList T="string">
+                    <MudListItem>用户 张三 登录了系统</MudListItem>
+                    <MudListItem>新订单 #12345 已创建</MudListItem>
+                    <MudListItem>用户 李四 更新了个人资料</MudListItem>
+                    <MudListItem>系统完成了数据备份</MudListItem>
+                    <MudListItem>新用户 王五 完成注册</MudListItem>
+                </MudList>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+    
+    <MudItem xs="12" md="4">
+        <MudCard Elevation="2">
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h6">快捷操作</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+            <MudCardContent>
+                <MudStack Spacing="2">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true" StartIcon="@Icons.Material.Filled.Person">
+                        添加用户
+                    </MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Secondary" FullWidth="true" StartIcon="@Icons.Material.Filled.Settings">
+                        系统设置
+                    </MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Tertiary" FullWidth="true" StartIcon="@Icons.Material.Filled.Assessment">
+                        查看报表
+                    </MudButton>
+                </MudStack>
+            </MudCardContent>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        var isAuthenticated = await AuthService.IsAuthenticatedAsync();
+        if (!isAuthenticated)
+        {
+            // 由布局处理重定向
+        }
+    }
+}

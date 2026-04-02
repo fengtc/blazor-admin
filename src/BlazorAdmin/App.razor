@@ -1,0 +1,29 @@
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
+
+<Router AppAssembly="@typeof(Program).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>未找到页面</PageTitle>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <MudContainer MaxWidth="MaxWidth.Small" Class="mt-8">
+                <MudPaper Elevation="3" Class="pa-8 text-center">
+                    <MudIcon Icon="@Icons.Material.Filled.SearchOff" Size="Size.Large" Color="Color.Secondary" Class="mb-4" />
+                    <MudText Typo="Typo.h4" Class="mb-2">404</MudText>
+                    <MudText Typo="Typo.body1" Color="Color.Secondary" Class="mb-4">抱歉，您访问的页面不存在</MudText>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">返回首页</MudButton>
+                </MudPaper>
+            </MudContainer>
+        </LayoutView>
+    </NotFound>
+</Router>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        // 初始化检查
+    }
+}

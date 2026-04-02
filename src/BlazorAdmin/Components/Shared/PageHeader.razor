@@ -1,0 +1,17 @@
+@using BlazorAdmin.Models
+
+<div class="page-header mb-4">
+    <MudText Typo="Typo.h4">@Title</MudText>
+    @if (!string.IsNullOrWhiteSpace(Subtitle))
+    {
+        <MudText Typo="Typo.subtitle1" Color="Color.Secondary">@Subtitle</MudText>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Subtitle { get; set; }
+}

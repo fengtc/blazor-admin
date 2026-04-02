@@ -1,0 +1,114 @@
+@page "/users"
+@layout MainLayout
+
+@inject IUserService UserService
+@inject IDialogService DialogService
+
+<PageHeader Title="用户管理" Subtitle="管理系统用户" />
+
+<MudCard Elevation="2">
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudText Typo="Typo.h6">用户列表</MudText>
+        </CardHeaderContent>
+        <CardHeaderActions>
+            <MudTextField @bind-Value="_searchText" 
+                          Placeholder="搜索用户..."
+                          Variant="Variant.Outlined" 
+                          Size="Size.Small"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          Immediate="true"
+                          OnAdornmentClick="@Search"
+                          Class="mr-2" />
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd">
+                添加用户
+            </MudButton>
+        </CardHeaderActions>
+    </MudCardHeader>
+    <MudCardContent>
+        <MudTable T="User" 
+                  Items="@_users" 
+                  Dense="true" 
+                  Hover="true" 
+                  Striped="true" 
+                  Loading="@_isLoading"
+                  @ref="_table">
+            <HeaderContent>
+                <MudTh><MudTableSortLabel SortBy="new Func<User, object>(x => x.Id)">ID</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortBy="new Func<User, object>(x => x.Username)">用户名</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortBy="new Func<User, object>(x => x.DisplayName)">姓名</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortBy="new Func<User, object>(x => x.Email)">邮箱</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortBy="new Func<User, object>(x => x.Role)">角色</MudTableSortLabel></MudTh>
+                <MudTh>状态</MudTh>
+                <MudTh><MudTableSortLabel SortBy="new Func<User, object>(x => x.LastLoginAt)">最后登录</MudTableSortLabel></MudTh>
+                <MudTh>操作</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="ID">@context.Id</MudTd>
+                <MudTd DataLabel="用户名">@context.Username</MudTd>
+                <MudTd DataLabel="姓名">@context.DisplayName</MudTd>
+                <MudTd DataLabel="邮箱">@context.Email</MudTd>
+                <MudTd DataLabel="角色">
+                    <MudChip T="string" Size="Size.Small" Color="Color.Info">@context.Role</MudChip>
+                </MudTd>
+                <MudTd DataLabel="状态">
+                    @switch (context.Status)
+                    {
+                        case UserStatus.Active:
+                            <MudChip T="string" Size="Size.Small" Color="Color.Success">正常</MudChip>
+                            break;
+                        case UserStatus.Inactive:
+                            <MudChip T="string" Size="Size.Small" Color="Color.Warning">禁用</MudChip>
+                            break;
+                        case UserStatus.Locked:
+                            <MudChip T="string" Size="Size.Small" Color="Color.Error">锁定</MudChip>
+                            break;
+                    }
+                </MudTd>
+                <MudTd DataLabel="最后登录">@(context.LastLoginAt?.ToString("yyyy-MM-dd HH:mm") ?? "-")</MudTd>
+                <MudTd DataLabel="操作">
+                    <MudIconButton Icon="@Icons.Material.Filled.Visibility" Size="Size.Small" Tooltip="查看" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Tooltip="编辑" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Tooltip="删除" Color="Color.Error" />
+                </MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[] { 5, 10, 20, 50 }" />
+            </PagerContent>
+        </MudTable>
+    </MudCardContent>
+</MudCard>
+
+@code {
+    private List<User> _users = new();
+    private string _searchText = string.Empty;
+    private bool _isLoading;
+    private MudTable<User>? _table;
+    private int _totalItems;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUsers();
+    }
+
+    private async Task LoadUsers()
+    {
+        _isLoading = true;
+        
+        try
+        {
+            _users = await UserService.GetUsersAsync(_searchText);
+            _totalItems = await UserService.GetTotalCountAsync(_searchText);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task Search()
+    {
+        await LoadUsers();
+    }
+}
